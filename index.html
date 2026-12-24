@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suflör</title>
+<meta name="description" content="Kameraya bakarak konuşanlar için kayan metin.">
+<meta name="theme-color" content="#12161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Suflör">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<main id="yazEkrani" class="ekran">
+  <header class="ust">
+    <h1>Suflör</h1>
+    <label class="gizli-etiket" for="metinSec">Metinlerim</label>
+    <select id="metinSec"></select>
+    <button id="yeniMetin" class="ikincil">Yeni</button>
+  </header>
+
+  <section class="kagit">
+    <textarea id="metin" aria-label="Metin" spellcheck="false" placeholder="Okuyacağın metni buraya yaz ya da yapıştır."></textarea>
+    <div class="kagit-alt">
+      <span id="sayim"></span>
+      <span class="bosluk"></span>
+      <button id="yapistir" class="sade">Yapıştır</button>
+      <button id="dosyaAc" class="sade">Dosya aç</button>
+      <button id="metinSil" class="sade">Sil</button>
+      <input id="dosya" type="file" accept=".txt,.md,.docx,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+    </div>
+  </section>
+
+  <fieldset class="secim" id="duzenSecim">
+    <legend>Nasıl çekeceksin?</legend>
+    <label><input type="radio" name="duzen" value="kamera"><span><b>Bu cihazla</b><small>Kamera metnin arkasında açılır, video buraya kaydedilir</small></span></label>
+    <label><input type="radio" name="duzen" value="yazi"><span><b>Başka kamerayla</b><small>Bu ekranda sadece metin akar</small></span></label>
+    <label><input type="radio" name="duzen" value="cam"><span><b>Cam düzenekle</b><small>Metin ters görünür, camda düz okunur</small></span></label>
+  </fieldset>
+
+  <fieldset class="secim iki" id="akisSecim">
+    <legend>Metin nasıl aksın?</legend>
+    <label><input type="radio" name="akis" value="sabit"><span><b>Sabit hızla</b><small>Hızı sen ayarlarsın</small></span></label>
+    <label><input type="radio" name="akis" value="ses"><span><b>Beni dinleyerek</b><small id="sesAciklama"></small></span></label>
+  </fieldset>
+
+  <div class="git"><button id="ac" class="ana">Suflörü aç</button></div>
+</main>
+
+<main id="suflor" class="ekran" hidden>
+  <video id="kamera" autoplay muted playsinline></video>
+  <div id="sahne"><div id="akan"></div></div>
+  <div id="cizgi" aria-hidden="true"></div>
+  <div id="sayac" aria-live="assertive" hidden></div>
+  <div id="kayitBilgi" hidden><i></i><span id="kayitSure">0:00</span></div>
+  <div id="durum" role="status"></div>
+
+  <nav id="cubuk">
+    <div class="hizlar">
+      <button id="hizAz" aria-label="Yavaşlat">−</button>
+      <output id="hizYaz"></output>
+      <button id="hizCok" aria-label="Hızlandır">+</button>
+    </div>
+    <div class="tuslar">
+      <button id="geri">Metin</button>
+      <button id="basaAl">Başa al</button>
+      <button id="oynat" class="ana">Başlat</button>
+      <button id="ayarAc">Ayarlar</button>
+    </div>
+  </nav>
+  <button id="kayit" aria-label="Kaydı başlat" hidden><i></i></button>
+
+  <section id="ayarlar" aria-label="Ayarlar" hidden>
+    <div class="ayar-ust"><b>Ayarlar</b><button id="ayarKapat" class="sade">Kapat</button></div>
+    <label class="kaydir">Yazı boyutu <output></output><input type="range" id="a_boyut" min="18" max="140" step="2"></label>
+    <label class="kaydir">Satır genişliği <output></output><input type="range" id="a_genislik" min="40" max="100" step="5"></label>
+    <label class="kaydir">Okuma çizgisi yeri <output></output><input type="range" id="a_cizgi" min="10" max="80" step="5"></label>
+    <label class="kaydir" id="alanSatiri">Metin alanı yüksekliği <output></output><input type="range" id="a_alan" min="25" max="100" step="5"></label>
+    <div class="satir"><span>Geri sayım</span><div class="grup" data-ayar="geriSayim"><button value="0">Yok</button><button value="3">3</button><button value="5">5</button><button value="10">10</button></div></div>
+    <div class="satir"><span>Ayna görüntüsü</span><div class="grup" data-ayar="ayna"><button value="yok">Yok</button><button value="yatay">Sağ-sol</button><button value="dikey">Baş aşağı</button></div></div>
+    <div class="satir"><span>Yazı rengi</span><div class="grup" data-ayar="renk"><button value="beyaz">Beyaz</button><button value="sari">Sarı</button></div></div>
+    <div class="satir" id="kameraSatiri"><span>Kamera</span><div class="grup" data-ayar="yon"><button value="user">Ön</button><button value="environment">Arka</button></div></div>
+    <div class="satir" id="tamSatiri"><span>Tam ekran</span><div class="grup"><button id="tamEkran">Aç / kapat</button></div></div>
+  </section>
+</main>
+
+<main id="sonuc" class="ekran" hidden>
+  <h2>Videon hazır</h2>
+  <video id="sonucVideo" controls playsinline></video>
+  <p id="sonucBilgi"></p>
+  <div class="sonuc-tuslar">
+    <button id="paylas" class="ana">Kaydet veya paylaş</button>
+    <button id="indir" class="ikincil">Dosya olarak indir</button>
+    <button id="tekrarCek" class="sade">Yeniden çek</button>
+  </div>
+</main>
+
+<script src="takip.js"></script>
+<script src="cihaz.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
